@@ -20,7 +20,7 @@ session** — and stays out of the way otherwise. It can also be used as a plain
 
 ## How it runs
 
-Every step follows the same five moves. Here is one; a different target uses the same five:
+Every advance follows the same five steps; the target and stage change, the steps do not:
 
 ```text
 observe  the result of an action is not what you expected
@@ -32,10 +32,10 @@ decide   keep changing variables; when the list is empty, stop and write down wh
          back (an account, a permission), then move to the next path
 ```
 
-When one round ends, the new result becomes the next round's observation, and the five moves run again.
+When one round ends, the new result becomes the next round's observation, and the five steps run again.
 Change the scene — port scanning, version checks, telling a WAF block from a real 404 — the objects and
-actions differ; the five moves do not. Each step writes to `state.json`, and an interrupted
-session resumes there instead of starting over.
+actions differ; the five steps do not. Each step writes to `state.json`, and an interrupted session
+resumes from that file rather than restarting.
 
 ## Three core mechanisms
 

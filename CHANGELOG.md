@@ -6,9 +6,13 @@ All notable changes to Kaleidosec are documented here.
 
 ### Changed
 
-- README (both languages) rewritten: the three core mechanisms — evidence discipline, trade-off and
-  stopping, finding contract — are now stated up front instead of being buried in prose; the
-  "what it solves" section was folded into them; redundant sentences removed. No behaviour change.
+- README (both languages) restructured:
+  - new **How it runs** section: the five moves — observe / judge / act / result / decide — shown on one
+    generic example, with an explicit note that the loop repeats across targets and stages;
+  - the three core mechanisms are mapped to the three questions they answer (what to believe; where,
+    how deep, when to stop; what may be delivered);
+  - the coverage intro is shortened to what a router card is and how it loads.
+  No behaviour change.
 
 ## 2.1.0 — 2026-11-30
 

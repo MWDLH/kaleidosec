@@ -57,11 +57,13 @@ value · your budget.
 **Upgrade immediately on any one:** new identity or privilege · new trust boundary · evidence
 self-contradiction · objective needs a cross-domain chain.
 
-**Stop or park:** two consecutive actions with no information gain → close or park the path with a
-reactivation condition and restate the remaining budget. Never keep spending on a dead route.
+**Stop or park:** before stopping, name the variable you have not yet changed — method, parameter,
+identity, entry point, protocol, timing, network position (§9 classifies the failure). Change one and
+try again. Stop only when that list is empty, or the same variable failed twice; then park the path
+with a reactivation condition and restate the remaining budget. Never keep spending on a dead route.
 
 **No upfront prediction needed.** Start cheap; when evidence moves, change depth and say what changed.
-Never announce the tier; let output depth show it. Record it in the sentinel so a resume
+Never announce the tier; let output depth show it. Record it in the state file so a resume
 does not start at the wrong depth.
 
 ## 3. Budget
@@ -77,36 +79,73 @@ gain no longer justifies cost, park with a reactivation condition. Never invent 
 
 Proportional: a routine action is one line; expand only when risk, ambiguity, or branching is material.
 
-## 5. State: verbs, not prose
+## 5. State: record material changes, not a narrative
 
-`init · position · fact · path · park · promote · check · report`
+**First action in an engagement is `init`**: create `<cwd>/.kaleidosec/` holding `state.json` with
+five fields — `objective`, `path` (where you are and why), `confirmed` (facts with evidence refs),
+`rejected` (tried and why stopped), `pending` (waiting on whom) — plus `paths[]`, the routes you are
+running, and `targets[]`, the authorized hosts; a command touching any other host is refused.
+Every fact names its path; every finding names its fact, so a conclusion can be traced back
+to the route that produced it. A plain `.kaleidosec` file with engagement_id / objective / tier is the
+older form and still works; `scope_root` limits inheritance to a subtree. Write it in the workspace
+root, never a target subdirectory.
 
-**First action in any engagement is `init`**: write a 3-line sentinel `.kaleidosec`
-(engagement_id / objective / tier; an optional 4th field `scope_root` limits inheritance to that
-subtree) yourself — this is not `scripts/session_state.py init`. It is the
-only injection trigger and the only resume anchor, and is required even at QUICK depth. Create the
-full `.pentest_session.json` with `scripts/session_state.py init` only when state must persist
-(`confirmed` scope requires `--authorization-ref`). Resume only on a matching engagement, and never
-delete evidence (mismatched state is archived, never silently removed).
+**A finding is not a finding until it carries executable reproduction**: a real command, its expected
+output, and the precondition. Findings live in `.kaleidosec/findings/`; suspected items go to
+`.kaleidosec/notes/` and never enter the report. Skeleton:
+
+````markdown
+- verification: 已触发未利用
+- asset: <url>
+- path: P-001
+- facts: CF-001
+
+## 复现
+### 命令
+```bash
+curl -s -o /dev/null -w '%{http_code}' https://target.example.com/path
+```
+### 期望输出
+- 200
+
+## 误报检查
+- 环境差异：直连与代理一致
+- 工具假象：curl 与浏览器一致
+- 自身副作用：本次未写数据
+````
+
+Exact format and checklists: `references/state-and-findings.md`.
 
 Record only material facts, path changes, capability changes, approvals, and persistent changes; never
-a narrative log. Everything else may stay in context at QUICK.
+a narrative log. A report cites findings by id (`F-00N`); anything without a finding file goes under an
+explicit unverified section. Resume only on a matching engagement; never delete evidence.
 
 ## 6. Routing
 
-Load a router only when evidence supports it, then only the single card it points to; never traverse
-cards as a checklist.
+Read one card when its signal appears, even at QUICK; never traverse cards as a checklist. If a card
+cannot be read (permission, packaging, missing path), continue with your own knowledge, note it as
+unread, and do not stop the engagement for it.
 
-- Domains: web · miniprogram · mobile · internal · cloud · ai-security · infrastructure · supply-chain
-- Cross-cutting: code-audit · reverse-protocol · poc-tooling · identity-network · evasion ·
-  business-logic
+- custom signing, encryption, obfuscated protocol → `references/reverse-protocol/`
+- multi-role, tenant, quota, approval flow, billing → `references/business-logic/`
+- login, session, token, permission model → `references/identity-network/`
+- upload, deserialization, template, SSRF → `references/web/`
+- internal network, AD, lateral movement → `references/internal/`
 
-Each is `references/<name>/router.md`. Load only when the active path needs it, then return to the
-parent path.
+Other domains: web · miniprogram · mobile · cloud · ai-security · infrastructure · supply-chain ·
+code-audit · poc-tooling · evasion. Each is `references/<name>/router.md`; return to the parent path.
 
 ## 7. Subagents
 
-Optional, capability-probed; rules in `modes/deep.md`. QUICK/STANDARD run serially.
+Delegate only when the work is independent and mergeable: separate hosts, separate services,
+separate endpoints of the same check. Never delegate a chain that needs the previous step's result,
+and never delegate judgment about the same path.
+
+A delegated task returns evidence, not a conclusion. Merge it as a fact with its source; a delegated
+finding enters findings/ only after this session re-checks its reproduction.
+
+Subagents cost tokens and time; they are not a default. One coherent agent beats five that each see a
+fraction. Capability probing and deep-mode rules stay in `modes/deep.md`.
 
 ## 8. Communication
 

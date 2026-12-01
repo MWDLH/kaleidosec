@@ -56,4 +56,5 @@ Supporting references, load only when the condition fires:
 ## Leaving STANDARD
 
 Upgrade to DEEP on a new identity, a new trust boundary, evidence self-contradiction, or a goal that
-needs a cross-domain chain. Close or park after two consecutive actions with no information gain.
+needs a cross-domain chain. Before closing or parking, name the variable you have not yet changed;
+stop when that list is empty, or when the same variable failed twice.

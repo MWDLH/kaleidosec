@@ -13,8 +13,10 @@ The name comes from the kaleidoscope: change the identity, the entry point, or t
 target shows a different attack surface. A seasoned tester does not stare at one angle; they rotate
 between views and pick the path worth taking.
 
-Kaleidosec ships as a Claude Code plugin: one always-on decision protocol plus two lifecycle hooks.
-Once installed, it enters the mode in an engagement directory or on a clear signal, and stays out of the
+Kaleidosec ships as a Claude Code plugin: one always-on decision protocol plus three hooks (session
+start, each prompt, before each tool call).
+Once installed, it enters the mode in an engagement directory or on a clear signal — **once per
+session, not on every message** — and stays out of the
 way otherwise. It can also be used as a plain skill.
 
 ---
@@ -35,9 +37,10 @@ when to stop.
 |---|---|
 | Swapping tools on failure without diagnosing | 8-way failure classification; change one variable per attempt |
 | Treating scanner output as a finding | Evidence classes: fact / inference / hypothesis / unknown / rejected |
+| Unverified guesses in the report | Every finding must carry executable reproduction; anything without evidence goes to "unverified" and never enters the report |
 | Restarting reconnaissance after a domain change | Module call stack + parent-path return; identity and evidence travel along |
 | Drilling one path forever | Four path states (active / deep-dive / parked / closed); parking requires a reactivation condition |
-| Unexplainable decisions | Each step states judgment / evidence / unknowns / why now / what to change on failure |
+| Unexplainable decisions | One line at QUICK; judgment / evidence / unknowns / why now / what to change on failure when the decision branches |
 
 ## How it works
 
@@ -52,7 +55,7 @@ Three principles drive the loop:
 
 - **Depth is judged**: weigh exposed surface, identity and privilege boundaries, decision-changing
   unknowns, objective value, and budget. Start at the lightest depth, escalate when evidence moves, close
-  when gains stop.
+  when the same variable fails twice or no changeable variable remains.
 - **Evidence discipline**: keep fact, inference, hypothesis, unknown and rejected separate. Every action is
   bound to confirmed facts; nothing is done merely because a tool is available.
 - **Active stopping**: when gain no longer justifies cost, park the path with an explicit reactivation
@@ -71,18 +74,21 @@ pre-authorization cannot override it, and "approved earlier" is not approval now
 - **Trust or privilege change**: domain admin, ACLs, certificate templates, IAM, token issuance
 - **Production or control-plane mutation**: business config, WAF/EDR, security groups, routes, DNS
 - **Irreversible or business-interrupting**: data deletion, bulk exfiltration, DoS validation, production DB writes
-- **State-changing active attack**: data writes, dropping files, self-propagation, bulk credential guessing
+- **Durable change not covered above**: files left on a target, mass data writes, self-propagation; bounded, attributed, reverted test writes stay L1/L2 and are not re-confirmed
 
 When no human is available, the branch is parked as "pending confirmation" — never silently downgraded or
 self-approved.
 
-The plugin also asks for confirmation on a small set of obviously high-impact shell commands (recursive
-delete, persistence, credential dumping, bulk credential attempts) as a backstop. It covers only the most
-obvious forms and does not replace human judgment.
+The plugin also refuses a small set of obviously high-impact shell commands (recursive delete,
+persistence, credential dumping, bulk credential attempts) and any command reaching a host outside the
+recorded targets, as a backstop. It covers only the most obvious forms and does not replace human
+judgment; when refused, run it yourself, or set `KALEIDO_NO_GUARD=shell` to mute only the shell layer.
 
 ## Coverage
 
-**8 attack surfaces, 6 cross-cutting capabilities.** Cards load on evidence, never as a checklist.
+**8 attack surfaces, 6 cross-cutting capabilities.** When a signal appears, read one related card — even
+at the lightest depth; never as a checklist. If a card cannot be read, continue with the model's own
+knowledge instead of stalling.
 
 | Surface | Coverage |
 |---|---|
@@ -97,7 +103,7 @@ obvious forms and does not replace human judgment.
 
 | Capability | Coverage |
 |---|---|
-| **Code audit** | Sink catalogs for Java/PHP/Python/JS/Go/C#, source-to-sink tracing, codebase audit workflow |
+| **Code audit** | Entry-to-sink data-flow audit; per-language "safe by default vs unsafe by default" differences |
 | **Reverse engineering** | Native binaries, Java/.NET decompilation, Frida hooks, custom protocols and state machines |
 | **PoC development** | Bounded validation scripts, failure diagnosis, per-class templates and tool selection |
 | **Identity & network** | Credential types, tunneling and pivoting patterns, network-position modeling, credential prioritization |
@@ -117,8 +123,9 @@ Requires Python 3.8+ available as `python` (on macOS/Linux with only `python3`, 
 Takes effect in a **new session**. Just say what you are doing (e.g. "pentest this site",
 "check the domain controller", "run nmap") and the mode enters automatically; opening a
 workspace that looks like an engagement (name containing pentest / engagement / red-team, or
-containing `.har` / `.burp` / nmap output) also enters it. Add `.kaleidosec` only if you want a
-fixed workspace and cross-session resume.
+containing `.har` / `.burp` / nmap output) also enters it. Create `.kaleidosec/state.json` (objective,
+current path, confirmed facts, rejected directions, pending items) only if you want a fixed workspace and
+cross-session resume.
 
 To skip the plugin, wire the hooks manually via
 [`examples/claude-hook/`](examples/claude-hook/), or use it as a plain skill:

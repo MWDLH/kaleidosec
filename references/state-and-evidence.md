@@ -1,6 +1,57 @@
 # State And Evidence Protocol
 
-Persist state in `.pentest_session.json`. Use `scripts/session_state.py` for initialization, validation, authorization updates, module-stack transitions, summaries, and checkpoints.
+This is the **optional full schema**, for long engagements that must track scope, authorization
+profiles, and module stacks. The default state is the `.kaleidosec/` directory described in
+[state-and-findings.md](state-and-findings.md); do not run both for the same engagement.
+
+Persist the full schema in `.pentest_session.json` with `scripts/session_state.py` when those fields
+are actually needed.
+
+## Minimum working set
+
+The first action of any engagement is the state directory in the **workspace root**: see
+[state-and-findings.md](state-and-findings.md) for the five-field `state.json`, the finding format with
+executable reproduction, and the `notes/` rule for suspected items. That file is the default; this one
+describes the full schema for long engagements.
+
+The older single-file sentinel still works and is the shortest way to enter:
+
+~~~bash
+cat > .kaleidosec <<'EOF'
+{"engagement_id": "client-target-YYYYMMDD", "objective": "what proves success", "tier": "QUICK"}
+EOF
+~~~
+
+When state must survive the session with full structure, initialize the schema file:
+
+~~~bash
+python scripts/session_state.py init --path .pentest_session.json \
+  --engagement-id client-target-YYYYMMDD \
+  --objective "what proves success" --scope-status draft
+~~~
+
+A usable file after a few steps, without filling every field:
+
+~~~json
+{
+  "engagement_id": "client-target-20260101",
+  "objective": "prove lateral access from the web tier",
+  "observations": {
+    "facts": ["dev signing key reused in production", "captcha automation 9/9"],
+    "inferences": [],
+    "unknowns": ["whether the signed request is replayable"]
+  },
+  "attack_paths": [
+    {"id": "P1", "title": "IDOR on order endpoints", "status": "closed",
+     "close_reason": "403 for every tested role"}
+  ],
+  "blockers": [
+    {"id": "B1", "reason": "needs a second account",
+     "reactivate_when": "client provides credentials"}
+  ],
+  "next_decision": {"recommended_action": "validate signed-request replay"}
+}
+~~~
 
 ## Required Structure
 

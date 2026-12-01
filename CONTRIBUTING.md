@@ -8,7 +8,10 @@ Contributions should improve field decisions, continuity, evidence quality, fail
 - Keep SKILL.md concise and route details through the relevant router.
 - Add a card only for a distinct decision, prerequisite set, or return contract.
 - Prefer improving an existing domain over adding a top-level domain.
-- Keep one shared engagement state and parent attack-path graph.
+- Keep one shared engagement state and parent attack-path graph. The default state is
+  `.kaleidosec/state.json` (objective, path, confirmed, rejected, pending, plus `paths` and `targets`);
+  findings live in `.kaleidosec/findings/` and must carry executable reproduction and a `path` reference.
+- A finding without a runnable command belongs in `.kaleidosec/notes/`, never in the report.
 - Separate observations from inferences and hypotheses.
 - Explain success, negative, partial, and ambiguous results.
 - Include failure diagnostics and an independent fallback for fragile techniques.
@@ -35,6 +38,8 @@ A practical card should establish the bounded question, prerequisites, decision 
 Avoid duplicating content owned by another card. Route to the owning domain or capability while preserving the parent path.
 
 ## Local checks
+
+When the optional full schema is in use:
 
 ~~~powershell
 python scripts/session_state.py validate --path references/state-example.json

@@ -314,7 +314,11 @@ EXEC ('xp_cmdshell ''whoami & hostname'';') AT SRV-DC01;
 
 No domain account, privileged-group change, SQL configuration change, service, task, or persistence mechanism was created in Phase 8. Reconcile transient tools and artifacts on the intermediate hosts against the change ledger, remove only test artifacts authorized for cleanup, and preserve audit evidence.
 
-**Final state saved** to `.pentest_session.json` with paths using `active`, `deep_dive`, `parked`, or `closed`. Completed work is `closed` with `close_reason: objective_completed`; disproved assumptions remain under `observations.rejected`. The final checkpoint includes findings, persistent changes, cleanup status, module returns, and handoff notes.
+**Final state saved** to the engagement state directory (or `.pentest_session.json` when the full
+schema is in use) with paths using `active`, `deep_dive`, `parked`, or `closed`. Completed work is
+`closed` with `close_reason: objective_completed`; disproved assumptions remain under
+`observations.rejected`. The final checkpoint includes findings, persistent changes, cleanup status,
+module returns, and handoff notes.
 **Attack chain summary for report**:
 ```
 Internet → WordPress wp-file-manager CVE-2020-25213 (RCE, pre-auth)

@@ -4,7 +4,9 @@ Use one engagement state and one attack-path graph across every domain router, t
 
 ## Source Of Truth
 
-Treat `.pentest_session.json` as the only persistent source of truth. A module may add evidence, actions, paths, or transitions, but it must not create a private parallel state or silently replace inherited facts.
+Treat the engagement state directory (`.kaleidosec/`) as the default source of truth; the optional
+full schema is `.pentest_session.json`. A module may add evidence, actions, paths, or transitions, but
+it must not create a private parallel state or silently replace inherited facts.
 
 Always inherit the engagement objective and scope; authorization profile; current identity, privilege, role, execution channel, and network position; evidence classes; findings and credential references; attack paths and parent-child relationships; actions, artifacts, blockers, persistent changes, approvals, and cleanup obligations.
 

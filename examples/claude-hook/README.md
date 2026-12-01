@@ -20,13 +20,18 @@ to double-inject when it finds a managed `CLAUDE.md` block, but two hooks would 
 
 | Situation | Result |
 |---|---|
-| Engagement directory contains `.kaleidosec` or `.pentest_session.json` | Protocol injected, plus a state summary |
-| Prompt hits a strong keyword (渗透 / red team / nmap / 域控 …) | Protocol injected |
-| Obvious destructive Bash command inside an engagement | A confirmation prompt (recursive delete, persistence, credential dumping, bulk credential attempts) |
-| Anything else | Nothing injected per prompt; one entry hint at session start |
+| Session starts in an engagement directory (sentinel present) | Protocol injected, plus a resume summary |
+| First prompt in a session matches a pentest signal | Protocol injected, then remembered for the session |
+| Later prompts in the same session | Nothing |
+| Session resumed or compacted after injection | Compaction re-injects (with a marker-age notice); resume returns the state summary only |
+| Later prompt matching a routing signal, once per card | A one-line `[route]` hint naming the card to read |
+| Obvious destructive shell command inside an engagement | A hard refusal (recursive delete, persistence, bulk credential attempts) |
+| Writing a finding without executable reproduction | A confirmation prompt naming the missing part (command, expected output, verification level, path reference, false-positive checks) |
+| Anything else | Nothing; one entry hint at session start |
 
-The `PreToolUse` guard is a backstop only. It matches a short list of obviously destructive commands and
-asks for confirmation; it never blocks silently. Disable it with `KALEIDO_NO_GUARD=1`.
+The `PreToolUse` guard is a backstop only. It denies destructive shell commands and out-of-scope
+hosts; the finding and report checks ask instead. Disable with `KALEIDO_NO_GUARD=1`, or
+`KALEIDO_NO_GUARD=shell` to mute only the shell layer.
 
 The gate reads the protocol from `SKILL.md` at the repository root, so updating the repository updates
 the injected protocol. No second copy exists.

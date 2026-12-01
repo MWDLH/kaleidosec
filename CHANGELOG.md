@@ -2,6 +2,131 @@
 
 All notable changes to Kaleidosec are documented here.
 
+## 2.1.0 — 2026-11-30
+
+### Added
+
+- **Structured state directory**: an engagement now keeps `.kaleidosec/` (a directory) with
+  `state.json` — five fields: objective, path, confirmed, rejected, pending — plus `findings/` and
+  `notes/`. The older single-file `.kaleidosec` sentinel still works. The gate reads either form and
+  renders a resume summary from the five fields.
+- **Executable reproduction is the finding contract**: a finding is not a finding until it carries a
+  real command, its expected output, and the precondition, plus the false-positive checklist
+  (environment, tool artifact, own side effects). Suspected items go to `notes/` and never enter the
+  report. Skeleton is inline in the protocol; full format in `references/state-and-findings.md`.
+- **Scope guard**: a shell command that talks to a host outside `state.json` `targets` is now denied,
+  naming what was extracted and what is authorized. Local and package-source hosts are exempt; with no
+  `targets` recorded, the check stays silent.
+- **`executed` is implied**: a finding in `findings/` must have been run — the verification level
+  `已触发未利用` and above already says so. The separate field was removed because it could only ever
+  hold `yes`.
+- **Summary vs document layer**: `state.json` is the ten-second summary; `findings/` and `notes/` are
+  the documents. The protocol and reference now say never to copy a document into the summary.
+- **Traceability**: `state.json` now carries `paths[]`, every fact names the path it came from, and
+  every finding names its fact — so a conclusion can be traced back to the route that produced it. A
+  finding with no path is a loose observation and belongs in `notes/`.
+- **Verification level gates the write path**: `疑似` is not allowed in `findings/`.
+- **Finding contract is enforced, not just described**: `PreToolUse` now also inspects Write/Edit
+  into `.kaleidosec/findings/` and asks for confirmation when the file lacks a non-empty command
+  block, expected output, a non-`疑似` verification level, or any of the three false-positive checks.
+  It asks; it never blocks silently, and `KALEIDO_NO_GUARD=1` disables it.
+
+### Changed
+
+- **Stop rule uses variables, not a counter**: instead of "two actions without information gain", the
+  protocol now asks which variable is still unchanged (method, parameter, identity, entry point,
+  protocol, timing, network position) and stops only when that list is empty or the same variable
+  failed twice. The failure classification in §9 is now wired into the decision.
+- **Consistency pass across protocol, references and docs**:
+  - path states aligned to four (`active / deep_dive / parked / closed`) in the state reference and the
+    resume summary;
+  - the gate now rejects an unknown verification level and requires a `path` reference on every
+    finding, matching what the protocol asks for;
+  - the protocol now states that reports cite findings by id, matching what the report gate checks;
+  - the report gate accepts a "no findings" statement instead of demanding an `F-00N` reference;
+  - README's red-line class 5 matches §0, including the bounded-test-write exception;
+  - `decision-and-paths.md` defines "stalled" as variables exhausted;
+  - stale wording ("sentinel" where the state is a directory, scope living only in the authorization
+    profile) corrected.
+
+- **Budget is a thermometer, not a wall**: `check_budget.py` now warns above 2,500 tokens and only
+  fails at 4,000. The old hard 1,500 came from once-per-message injection and was forcing compression
+  instead of verification.
+
+### Fixed
+
+- **A directory named `.kaleidosec` is not a marker unless it carries `state.json`**: previously any
+  such directory — a lessons folder, a scratch copy — turned its whole subtree into an engagement
+  (full protocol injection plus guards). A file marker still counts on existence alone; a directory
+  marker now requires a parseable `state.json`, and `marker_scope_ok` no longer treats an unreadable
+  marker as valid. Measured: a subtree with only `lessons.md` went from 8660 B injected to 262 B.
+  The same check now guards `looks_like_engagement()`, which had its own existence-only path —
+  measured 8699 B before, 262 B after.
+
+- **Scratch cleanup is judged per path, not per command**: every path being deleted must resolve
+  inside a scratch directory (relative to the workspace), so `rm -rf ./data ./tmp/scan`,
+  `rm -rf ./data && echo tmp`, `rm -rf ./data # tmp` and `rm -rf ./tmp/../data` are all refused. The
+  previous rule whitelisted the whole command if the word `tmp` appeared anywhere.
+
+- **Credential tools match at command position**: `grep`/`pip`/heredoc prose mentioning them no
+  longer triggers; the process-dump and SAM-export patterns stay full-text because they are strong
+  signals.
+
+- **Skeleton now passes its own gate**: the inline finding skeleton includes a real ```` ```bash ````
+  block, so copying it produces a file the gate accepts (it used to fail with "runnable command").
+- **Deny false positives**: credential-guessing matches only at command position (`grep hydra notes` and
+  `pip install hydra-core` pass); the IP pattern ignores version-like strings (`?v=1.2.3.4`,
+  `Chrome/120.0.0.0`); public code hosts (gitlab/bitbucket/gitee) are exempt; recursive deletes of
+  scratch paths (`tmp`, `temp`, `node_modules`, `dist`, `build`, `.cache`, `.venv`, `__pycache__`,
+  with `/` or `\` separators) are allowed.
+- **Global vs engagement guards**: disk destruction and credential dumps are refused in any directory;
+  recursive delete, persistence, and bulk guessing stay engagement-scoped.
+- **`KALEIDO_NO_GUARD=shell`**: mute only the shell layer while keeping the finding and report checks.
+- **Report must reference a finding**: a findings section with no `F-00N` reference is questioned.
+- **`Edit` runs the full contract**, not just the `疑似` check: deleting the command block or
+  downgrading the reproduction is caught.
+- **`clear` / `fork` re-inject** when the session already had the protocol; `resume` still returns the
+  summary only.
+- **Docs matched to behaviour**: README / examples / SECURITY now say "deny" where it denies, and
+  "summary" where resume returns 66 bytes rather than silence.
+
+- **Windows tool name**: the `PreToolUse` matcher was `Bash|Write|Edit`, but Windows hosts report the
+  shell tool as `PowerShell`, so every guard was silently inert there. The matcher covers both now and
+  the handler keys off the presence of a command rather than the tool name.
+- **`ask` is auto-approved under `acceptEdits` / `bypassPermissions`** (measured, not assumed):
+  destructive commands and out-of-scope hosts now `deny`; format contracts stay `ask`.
+- **State convergence**: `.pentest_session.json` is no longer called the single source of truth in
+  `deep.md` / `module-continuity.md`; it is the optional full schema, and `.kaleidosec/` is the default.
+- **Skeleton matches the gate**: the finding skeleton is one field per line, so following the protocol
+  no longer trips the check.
+- **Report gate**: a report carrying suspected wording without an explicit unverified section is
+  questioned, so the deliverable cannot present a note as a finding.
+- **Resume with a sentinel outputs the summary only**; compaction still re-injects.
+- **Directory state timestamp**: the "marker last updated" notice reads `state.json`, not the directory.
+- **Routing hints require two signals**, and the generic words `token`/`session`/`signature`/`upload`
+  were replaced with domain-specific ones.
+- **`executed` removed**: it could only ever hold `yes`; "findings must have been run" is stated once.
+
+- **Per-session injection**: the protocol is injected once per session and not re-sent on every
+  prompt. Previously, a workspace without a visible sentinel re-injected the full protocol on each
+  message that matched a pentest signal. The gate now stores one small session marker in the OS temp
+  directory (no target data) and stays silent afterwards.
+- **Resume after compaction**: a session that resumes or compacts after injection receives the
+  protocol again, because compaction can drop it.
+- **Consistent gate decision**: `SessionStart` and `UserPromptSubmit` now share one decision
+  function, so the entry hint and later behaviour cannot contradict each other.
+- **Sentinel actually read**: the resume summary now carries `engagement_id`, `tier`, and objective.
+  The protocol requires the sentinel to live in the workspace root, where the gate can find it.
+- **Routing triggers**: the routing section now maps concrete signals to cards and requires reading
+  one card even at QUICK depth; previously no trigger was given and no card was ever loaded.
+- **Routing hint at the moment of action**: when a later prompt carries a routing signal, the gate
+  emits one line naming the card to read (once per card per session). A table in the always-on block
+  is not enough — it has to appear when the action is about to happen.
+- **Stale state notice**: after compaction, the injected resume block shows when the sentinel was last
+  updated, so a stale objective is not silently resumed.
+- **State minimum**: `references/state-and-evidence.md` documents the smallest usable state file and
+  the exact `init` commands.
+
 ## 2.0.1 — 2026-11-24
 
 ### Added

@@ -18,7 +18,7 @@ Continue when the next attempt changes a meaningful variable, tests an independe
 
 Use deep_dive when value is high and evidence is strengthening, even if several distinct attempts are required.
 
-Park when a path lacks a prerequisite, stalls without new information, is dominated by a stronger route, or costs more than its current contribution. Record a reactivation condition.
+Park when a path lacks a prerequisite, stalls with its variables exhausted, is dominated by a stronger route, or costs more than its current contribution. "Exhausted" means no untried change to method, parameter, identity, entry point, protocol, timing, or network position remains. Record a reactivation condition.
 
 Close only when completed, sufficiently disproved, out of scope, superseded with no value, or irrelevant.
 

@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Fail when the always-on protocol exceeds its token budget.
+"""Report the always-on protocol's token size; warn, do not gate.
 
-The budget is what keeps the "enter in operator mode without paying a manual's worth
-of tokens" promise honest. Without a check it only ever grows.
+The old hard budget (1500) came from the once-per-message injection era. Injection now
+happens once per session, where 2k tokens is a rounding error against a 200k window. The
+number stopped measuring cost and started measuring how much judgement we were willing to
+compress -- which is the wrong trade: a rule that is cheaper but never used is worse than a
+rule that is longer and changes a decision.
 
-Exit code 0 = within budget (or an estimate that cannot prove otherwise),
-1 = over budget.
+So this is a thermometer, not a wall:
 
-Estimates never fail on their own: without tiktoken the count is inferred from word
-count, which runs ~1% high on this corpus. A check that reports a failure it cannot
-verify is worse than no check — it teaches contributors to ignore the gate. When
-tiktoken is installed (as in CI) the exact count is enforced.
+  <= SOFT_WARN     ok
+  <= HARD_CEILING  soft warning: justify each addition
+  >  HARD_CEILING  fail (the protocol has clearly become a manual)
+
+Exit code 0 except at the ceiling or on a missing source.
 """
 
 from __future__ import annotations
@@ -21,11 +24,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "SKILL.md"
-BUDGET = 1500
-
-# The word-count fallback over-reports by roughly 1% here; only a count this far past
-# the budget is reliably over even after that error.
-ESTIMATE_MARGIN = 1.02
+SOFT_WARN = 2500
+HARD_CEILING = 4000
 
 
 def body_of(text: str) -> str:
@@ -51,25 +51,24 @@ def main() -> int:
     text = SOURCE.read_text(encoding="utf-8")
     body = body_of(text)
     tokens, method, exact = count_tokens(body)
+    shown = f"{tokens}" if exact else f"~{tokens}"
 
-    if exact:
-        status = "ok" if tokens <= BUDGET else "OVER BUDGET"
-        print(f"always-on protocol: {tokens} tokens / budget {BUDGET} ({method}) - {status}")
-        return 0 if tokens <= BUDGET else 1
+    if tokens <= SOFT_WARN:
+        print(f"always-on protocol: {shown} tokens ({method}) - ok (review at {SOFT_WARN})")
+        return 0
 
-    if tokens > BUDGET * ESTIMATE_MARGIN:
+    if tokens <= HARD_CEILING:
         print(
-            f"always-on protocol: ~{tokens} tokens / budget {BUDGET} ({method}) - "
-            "OVER BUDGET (clearly over even allowing the estimate's ~1% error)"
+            f"always-on protocol: {shown} tokens ({method}) - soft warning: over {SOFT_WARN}. "
+            "Each addition should answer: which decision does it change?"
         )
-        return 1
+        return 0
 
-    note = "tiktoken would confirm it" if tokens > BUDGET else "install tiktoken for the exact count"
     print(
-        f"always-on protocol: ~{tokens} tokens / budget {BUDGET} ({method}) - "
-        f"not enforced without tiktoken ({note})"
+        f"always-on protocol: {shown} tokens ({method}) - OVER CEILING {HARD_CEILING}. "
+        "This is a manual now; move detail into references/ or delete it."
     )
-    return 0
+    return 1
 
 
 if __name__ == "__main__":

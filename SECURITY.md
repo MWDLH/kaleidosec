@@ -22,33 +22,50 @@ protocol is injected.
 
 What it reads, all read-only:
 
-- `PreToolUse`: the proposed Bash command, only to match a short list of obviously destructive patterns
-  (recursive delete, persistence, credential dumping, bulk credential attempts). When one matches, it
-  returns a confirmation request to the host — it never blocks silently and never executes anything.
-  It is active only in a workspace that contains a sentinel and can be disabled with
-  `KALEIDO_NO_GUARD=1`.
+- `PreToolUse`: four checks. Two deny, two ask. `deny` is used where a confirmation would be silently
+  auto-approved in `acceptEdits` / `bypassPermissions`; `ask` is used where a human should decide.
+  1. **Shell (Bash or PowerShell) — destructive**: disk destruction and credential dumps are refused
+     in any directory; recursive delete, persistence and bulk guessing inside an engagement → **deny**.
+  2. **Shell — scope**: a host in the command that is not in `state.json` `targets` → **deny**
+     (local and package-source hosts are exempt; with no `targets` recorded the check is silent).
+  3. **Write/Edit into `.kaleidosec/findings/`**: executable reproduction, expected output, a
+     verification level from the four-tier list that is not `疑似`, a `path` reference, and the three
+     false-positive checks → **ask**.
+  4. **Write/Edit into a report**: suspected wording without an explicit unverified section → **ask**.
+  No check executes anything. All can be disabled with `KALEIDO_NO_GUARD=1`.
 
-- JSON on stdin: the working directory and, for `UserPromptSubmit`, the prompt text.
+- JSON on stdin: the working directory; for `UserPromptSubmit`, the prompt text; for `SessionStart`,
+  the session source (`startup` / `resume` / `clear` / `compact`); and a session identifier
+  (`transcript_path` or `session_id`) used only to remember that this session was already injected.
 - `SKILL.md` — the protocol it injects.
 - `.kaleidosec` or `.pentest_session.json`, walking up to four parent directories and stopping at
-  `$HOME`, to build a short state summary. These files are engagement state and may contain target
-  names, scope, and findings.
+  `$HOME`, to build a short state summary. A `.kaleidosec` **directory** counts as a marker only when
+  it holds a parseable `state.json`; a directory of the same name without one is ignored, so a stray
+  or unrelated folder cannot switch the mode on. These files are engagement state and may contain
+  target names, scope, and findings.
 - `CLAUDE.md` at the working directory, in up to four ancestor directories (stopping at `$HOME`),
   and at `~/.claude/CLAUDE.md` — only to detect an existing managed protocol block and classify it
   as current, stale, or unversioned. No other content from those files is used, and nothing from
   them is injected except a path-level notice.
 
-What it does not do: it writes nothing to disk and makes no network requests; the exit code is
-always 0.
+What it writes: one small session file at `%TEMP%/kaleidosec/<key>.state` and a companion
+`<key>.routes` (the OS temp directory, overridable with `KALEIDO_STATE_DIR`). They record only the
+injection timestamp, the protocol path, and which routing cards were already hinted — no target data,
+no prompt text, no conversation. Their only purpose is to stop the protocol being re-injected on every
+message. It makes no network requests and the exit code is always 0.
 
 What it prints into context:
 
 | Situation | Output |
 |---|---|
-| Engagement marker present, session start | Full protocol plus a short state summary |
-| Engagement marker present, later prompts | Nothing, except a one-line hint when the prompt matches pentest signals (the hook cannot see whether the protocol is still in context) |
-| No marker, session start | A ~70-token entry hint, plus a notice if a managed `CLAUDE.md` block was found elsewhere |
-| No marker, prompt matches pentest signals | Full protocol |
+| Session start, engagement marker present | Full protocol plus a short resume summary |
+| Session start, engagement-like workspace, no marker | Full protocol plus a hint to add a sentinel |
+| Session start, compacted after injection | Full protocol, plus a marker-age notice when a sentinel exists |
+| Session start, resumed | The state summary only — the transcript already holds the protocol |
+| Session start, nothing matches | A ~65-token entry hint |
+| Later prompt matching a routing signal, once per card | A one-line `[route]` hint naming the card to read |
+| Later prompt in a session that already received the protocol | Nothing |
+| First prompt in a session matching pentest signals | Full protocol |
 | Anything else | Nothing |
 
 One exception to every row: a **current** managed block in `<cwd>/CLAUDE.md` already supplies the
@@ -64,7 +81,8 @@ the security boundary: hooks run with your user privileges.
 
 The plugin intentionally declares no `network.hosts` allowlist. The gate itself makes no network
 requests; the operator acts on whatever authorized targets the user names, so a static host list
-would be misleading. Scope control lives in the authorization profile, not in a manifest allowlist.
+would be misleading. Scope control lives in `state.json` `targets` and the engagement's authorization
+profile, not in a manifest allowlist.
 
 ## Reporting a project vulnerability
 

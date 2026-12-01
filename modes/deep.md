@@ -34,8 +34,8 @@ as illustrative, never as inherited target facts.
 ## Module stack and cross-domain return
 
 Apply `references/module-continuity.md` before entering any domain card, supporting domain, or
-cross-cutting capability. Keep `.pentest_session.json` as the single source of truth; its schema and
-evidence rules are in `references/state-and-evidence.md`.
+cross-cutting capability. Keep the engagement state directory (`.kaleidosec/`) as the default source
+of truth; the optional full schema and its evidence rules are in `references/state-and-evidence.md`.
 
 Before entering a domain card, supporting domain, or cross-cutting capability, record a frame with:
 parent path, bounded question, inherited evidence, authorization profile, expected deliverable, and
@@ -50,8 +50,9 @@ the engagement when the surface changes.
 If the host supports subagents, emit work packets for independent, parallel-safe questions only;
 otherwise run them serially — same protocol, different executor. A packet carries: one discriminating
 question, scope, action limit, expected evidence format, return budget. Subagents return evidence and
-capability changes; they never own or edit the path graph. You merge returns and re-rank. Use subagents
-only at this depth; QUICK and STANDARD run serially.
+capability changes; they never own or edit the path graph. You merge returns and re-rank. Delegation
+follows §7 of the main protocol; this mode adds the packet format and the merge discipline. A chain
+that needs the previous step's result still runs serially.
 
 ## Execute and diagnose
 

@@ -18,7 +18,16 @@ For each chain, show current access, evidence-backed steps, prerequisite at each
 
 ## Findings
 
+Every finding here must reference its finding file (`findings/F-00N.md`) and carry its verification
+level. A conclusion with no finding file does not belong in this section — it goes under **Unverified
+Observations** below.
+
 For each finding include identifier, title, severity and rationale, affected assets, prerequisites, evidence, reproduction at an appropriate level, impact, chain relationships, detection considerations, remediation, and retest method.
+
+## Unverified Observations
+
+Anything suspected but not reproduced lives here, labelled as unverified. It must never be described
+with the language of a confirmed finding.
 
 ## Parked And Rejected Paths
 

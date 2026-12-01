@@ -2,6 +2,14 @@
 
 All notable changes to Kaleidosec are documented here.
 
+## Unreleased
+
+### Changed
+
+- README (both languages) rewritten: the three core mechanisms — evidence discipline, trade-off and
+  stopping, finding contract — are now stated up front instead of being buried in prose; the
+  "what it solves" section was folded into them; redundant sentences removed. No behaviour change.
+
 ## 2.1.0 — 2026-11-30
 
 ### Added

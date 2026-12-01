@@ -10,62 +10,52 @@ tools, and generates no payloads. What it injects is a decision protocol: how to
 rank paths, how to ground each step in evidence, and when to stop.
 
 The name comes from the kaleidoscope: change the identity, the entry point, or the angle, and the same
-target shows a different attack surface. A seasoned tester does not stare at one angle; they rotate
-between views and pick the path worth taking.
+target shows a different attack surface.
 
-Kaleidosec ships as a Claude Code plugin: one always-on decision protocol plus three hooks (session
-start, each prompt, before each tool call).
-Once installed, it enters the mode in an engagement directory or on a clear signal — **once per
-session, not on every message** — and stays out of the
-way otherwise. It can also be used as a plain skill.
+Ships as a Claude Code plugin: one always-on decision protocol plus three hooks (session start, each
+prompt, before each tool call). It enters in an engagement directory or on a clear signal — **once per
+session** — and stays out of the way otherwise. It can also be used as a plain skill.
 
 ---
 
-## What it solves
-
-AI agents do not lack vulnerability knowledge. They can explain SQL injection classes, Kerberos
-authentication, and IAM escalation paths better than most people. What they lack is the ability to keep
-making sound trade-offs in a real, dynamic, incomplete environment: where to start, how deep to go, when
-to stop.
-
-Automated tools excel at **coverage**, sweeping known surfaces quickly. What actually consumes time in the
-field is **trade-off**. Kaleidosec works on the latter — it runs alongside existing scanners, exploitation
-frameworks and proxies: the tools execute, while Kaleidosec decides what to execute, in what order, and
-when to stop.
-
-| Common problem | Kaleidosec mechanism |
-|---|---|
-| Swapping tools on failure without diagnosing | 8-way failure classification; change one variable per attempt |
-| Treating scanner output as a finding | Evidence classes: fact / inference / hypothesis / unknown / rejected |
-| Unverified guesses in the report | Every finding must carry executable reproduction; anything without evidence goes to "unverified" and never enters the report |
-| Restarting reconnaissance after a domain change | Module call stack + parent-path return; identity and evidence travel along |
-| Drilling one path forever | Four path states (active / deep-dive / parked / closed); parking requires a reactivation condition |
-| Unexplainable decisions | One line at QUICK; judgment / evidence / unknowns / why now / what to change on failure when the decision branches |
-
-## How it works
-
-An authorized engagement is modeled as a continuously updated decision loop:
+## Decision loop
 
 ```text
-locate position → consolidate evidence → rank candidate paths
+locate → consolidate evidence → rank candidate paths
 → run one bounded action → interpret the result → update state → re-rank
 ```
 
-Three principles drive the loop:
+## Three core mechanisms
 
-- **Depth is judged**: weigh exposed surface, identity and privilege boundaries, decision-changing
-  unknowns, objective value, and budget. Start at the lightest depth, escalate when evidence moves, close
-  when the same variable fails twice or no changeable variable remains.
-- **Evidence discipline**: keep fact, inference, hypothesis, unknown and rejected separate. Every action is
-  bound to confirmed facts; nothing is done merely because a tool is available.
-- **Active stopping**: when gain no longer justifies cost, park the path with an explicit reactivation
-  condition instead of mechanically completing a tool list.
+**Evidence discipline**
+Keep what you saw separate from what you inferred. Fingerprints, version strings, scanner alerts and error
+messages are never findings; only a reproduced result is. Every action is bound to confirmed facts, never
+to "the tool happens to be available".
 
-Decision-making is layered: hard boundaries are fixed by rules (human approval for high-impact actions,
-whether to inject, mandatory baseline), judgment is left to the model (route, depth, stopping), and every
-step is recorded.
+**Trade-off and stopping**
+Start with the cheapest baseline: exposed surface, default credentials, unauthenticated endpoints, verbose
+errors, obvious IDOR enumeration. Escalate only on four signals — a new identity, a new trust boundary,
+self-contradicting evidence, or a goal that needs a cross-domain chain.
+Before stopping, list the variables still unchanged: method, parameter, identity, entry point, protocol,
+timing. Stop only when that list is empty; a parked path keeps its reactivation condition.
 
-### Highest safety red line
+**Finding contract**
+Every finding carries executable reproduction: a real command, its expected output, the precondition, plus
+the three false-positive checks (environment, tool artifact, own side effects). Anything without them goes
+to "unverified" and never enters the report.
+
+Layering: hard boundaries, whether to inject, and the mandatory baseline are fixed by rules; route, depth
+and stopping are left to the model.
+
+| Common problem | Mechanism |
+|---|---|
+| Swapping tools on failure without diagnosing | 8-way failure classification; one variable per attempt |
+| Treating scanner output as a finding | Evidence classes: fact / inference / hypothesis / unknown / rejected |
+| Unverified guesses in the report | Finding contract: executable reproduction + false-positive checks |
+| Restarting reconnaissance after a domain change | Module call stack + parent-path return |
+| Drilling one path forever | Four path states; parking requires a reactivation condition |
+
+## Safety boundary
 
 High-impact actions require human confirmation. This layer outranks every workflow and depth decision —
 pre-authorization cannot override it, and "approved earlier" is not approval now:
@@ -79,10 +69,10 @@ pre-authorization cannot override it, and "approved earlier" is not approval now
 When no human is available, the branch is parked as "pending confirmation" — never silently downgraded or
 self-approved.
 
-The plugin also refuses a small set of obviously high-impact shell commands (recursive delete,
-persistence, credential dumping, bulk credential attempts) and any command reaching a host outside the
-recorded targets, as a backstop. It covers only the most obvious forms and does not replace human
-judgment; when refused, run it yourself, or set `KALEIDO_NO_GUARD=shell` to mute only the shell layer.
+The plugin refuses a small set of obviously high-impact shell commands (recursive delete, persistence,
+credential dumping, bulk credential attempts) and any command reaching a host outside the recorded targets,
+as a backstop. It covers only the most obvious forms and does not replace human judgment; when refused, run
+it yourself, or set `KALEIDO_NO_GUARD=shell` to mute only the shell layer.
 
 ## Coverage
 
@@ -149,7 +139,7 @@ kaleidosec/
 |-- skills/kaleidosec/          ← thin plugin skill entry
 |-- modes/                      ← STANDARD / DEEP on-demand cards
 |-- references/                 ← 14 domain & capability directories, each with a router
-|-- scripts/                    ← state helper + budget/sync checks
+|-- scripts/                    ← optional state helper + budget/sync checks
 |-- examples/claude-hook/       ← manual hook fallback
 |-- CHANGELOG.md / CONTRIBUTING.md / SECURITY.md / LICENSE
 ```

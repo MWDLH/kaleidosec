@@ -366,7 +366,9 @@ def record_route(payload: dict, card: str) -> None:
 
 def route_hint(prompt: str, payload: dict) -> str | None:
     """One short routing hint per prompt, each card at most once per session."""
-    if not prompt:
+    if not prompt or session_state_path(payload) is None:
+        # Without a session key the "once per card" record has nowhere to live; stay silent
+        # rather than repeating the same hint on every prompt.
         return None
     text = prompt.lower()
     seen = hinted_routes(payload)
@@ -644,10 +646,10 @@ def _debug(line: str) -> None:
         pass
 
 
-def _ask(reason: str) -> int:
+def _ask(reason: str, hook_event: str = "PreToolUse") -> int:
     result = {
         "hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
+            "hookEventName": hook_event,
             "permissionDecision": "ask",
             "permissionDecisionReason": reason,
         }
@@ -656,11 +658,11 @@ def _ask(reason: str) -> int:
     return 0
 
 
-def _deny(reason: str) -> int:
+def _deny(reason: str, hook_event: str = "PreToolUse") -> int:
     """Hard stop. Unlike ask, deny survives acceptEdits and bypassPermissions."""
     result = {
         "hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
+            "hookEventName": hook_event,
             "permissionDecision": "deny",
             "permissionDecisionReason": reason,
         }
@@ -925,6 +927,11 @@ def main() -> int:
 
     if event == "pre-tool":
         return handle_pre_tool(payload, cwd)
+    if event not in {"session-start", "user-prompt"}:
+        # Unknown events must not fall through to the injection path. Registering a new hook
+        # event (e.g. Stop / PostToolUse) before adding it here would inject the full protocol
+        # on every tool call.
+        return 0
 
     source = find_source()
     if source is None:
@@ -947,6 +954,7 @@ def main() -> int:
     prompt = str(payload.get("prompt") or "")
     start_source = str(payload.get("source") or "") if event == "session-start" else ""
     injected = session_injected(payload)
+    engagement_like = looks_like_engagement(cwd)
 
     decision = decide(
         event,
@@ -954,7 +962,7 @@ def main() -> int:
         md_state=md_state,
         prompt=prompt,
         injected=injected,
-        engagement_like=looks_like_engagement(cwd),
+        engagement_like=engagement_like,
         start_source=start_source,
         forced=forced,
     )
@@ -983,7 +991,7 @@ def main() -> int:
                 sys.stdout.write(summary + "\n")
         return 0
 
-    auto_entered = marker is None and looks_like_engagement(cwd)
+    auto_entered = marker is None and engagement_like
     out = [
         "<!-- Kaleidosec: injected by gate -->",
         f"Resource root: {source.parent.resolve()}",

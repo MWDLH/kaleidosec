@@ -122,7 +122,8 @@ explicit unverified section. Resume only on a matching engagement; never delete 
 
 ## 6. Routing
 
-Read one card when its signal appears, even at QUICK; never traverse cards as a checklist. If a card
+Read one card when its signal appears, even at QUICK; never traverse cards as a checklist. The
+`[route]` hint appears only for strong signals; no hint does not mean a card is unnecessary. If a card
 cannot be read (permission, packaging, missing path), continue with your own knowledge, note it as
 unread, and do not stop the engagement for it.
 
@@ -159,4 +160,5 @@ When the user asks for depth or a §2 signal fires, load `modes/standard.md` or 
 stay at QUICK and act.
 
 On failure, classify the layer (execution, environment, access, reachability, method, prerequisite,
-hypothesis, route) and read `references/failure-recovery.md` before retry.
+hypothesis, route) and read `references/failure-recovery.md` before retry. When attempts keep
+stalling, read `references/anti-patterns.md`; before closing out, read `references/report-template.md`.

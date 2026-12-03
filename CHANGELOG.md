@@ -6,6 +6,16 @@ All notable changes to Kaleidosec are documented here.
 
 ### Changed
 
+- **Unknown hook events no longer inject**: `main()` now handles only `session-start`,
+  `user-prompt` and `pre-tool`; any other event returns nothing. Registering `Stop` /
+  `PostToolUse` later would otherwise inject the full protocol on every tool call.
+- **Protocol links that were only reachable through `modes/`**: `SKILL.md` §9 now points at
+  `references/anti-patterns.md` on repeated stalls and `references/report-template.md` before
+  closeout. §6 clarifies that a missing `[route]` hint does not mean a card is unnecessary.
+- **Three small code fixes**: `_ask` / `_deny` take a `hook_event` parameter (default
+  `PreToolUse`) so a future `Stop` hook does not silently reuse the wrong event name;
+  `looks_like_engagement()` is evaluated once per event; `route_hint` stays silent when no session
+  identifier exists, because its per-card dedup record has nowhere to live.
 - README (both languages) restructured:
   - new **How it runs** section: the five moves — observe / judge / act / result / decide — shown on one
     generic example, with an explicit note that the loop repeats across targets and stages;

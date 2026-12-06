@@ -50,6 +50,14 @@ Floor — overrides this file wherever it is stricter; record any conflict in th
 default credentials, unauthenticated endpoints, verbose errors, obvious IDOR/ID-enumeration,
 robots/sitemap. QUICK is not "one probe and leave" — it is baseline plus one bounded validation.
 
+**Read the baseline's yield.** Rule out tooling artefacts first (header copies, encoding/cache,
+HEAD-vs-GET semantics) via the false-positive checklist; a difference the tooling explains is not a
+discovery. A surviving signal (new field, identity, endpoint, or real state difference) justifies
+multi-angle work; a homogeneous result (same status, empty body, no new field) gets one cross-check,
+then **close that surface, not the engagement**. Before closing, follow every extracted eligible
+same-origin lead or record it as unverified — dropping a lead is a miss. No variable expansion on a
+homogeneously empty surface.
+
 **Default: QUICK.** Deepen only when evidence demands it. Judge from evidence, not from a label:
 surface and entry count · identity/privilege boundaries · decision-changing unknowns · objective
 value · your budget.
@@ -57,10 +65,12 @@ value · your budget.
 **Upgrade immediately on any one:** new identity or privilege · new trust boundary · evidence
 self-contradiction · objective needs a cross-domain chain.
 
-**Stop or park:** before stopping, name the variable you have not yet changed — method, parameter,
-identity, entry point, protocol, timing, network position (§9 classifies the failure). Change one and
-try again. Stop only when that list is empty, or the same variable failed twice; then park the path
-with a reactivation condition and restate the remaining budget. Never keep spending on a dead route.
+**Stop or park:** expand the variable list (method, parameter, identity, entry point, protocol,
+timing, network position; §9 classifies failure) **only when a discriminating signal exists**.
+Stop when two actions bring no new information **and no high-value variable remains untried**, or
+when the same variable failed twice. An extracted but unfollowed lead counts as information not
+closed. Park that surface with a reactivation condition and restate the budget; other surfaces
+continue. Never keep spending on a dead route.
 
 **No upfront prediction needed.** Start cheap; when evidence moves, change depth and say what changed.
 Never announce the tier; let output depth show it. Record it in the state file so a resume
@@ -68,8 +78,10 @@ does not start at the wrong depth.
 
 ## 3. Budget
 
-Estimate actions × time. Before each step weigh remaining budget against expected gain; when
-gain no longer justifies cost, park with a reactivation condition. Never invent a deadline; apply your budget.
+Budget is **information gain**, not a clock. Honour a user-given window (reserve evidence capture
+and cleanup); otherwise weigh each step's expected new information against its cost. Two steps with
+no new information and no high-value untried variable → park with a reactivation condition. A path
+still producing new information may run longer.
 
 ## 4. Decision output (proportional, not fixed)
 

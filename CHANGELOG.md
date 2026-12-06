@@ -6,6 +6,13 @@ All notable changes to Kaleidosec are documented here.
 
 ### Changed
 
+- **Gain-driven stopping**: depth and budget are now driven by information gain, not a clock or a
+  variable-count checklist. `SKILL.md` §2/§3 requires ruling out tooling artefacts before treating
+  a response difference as a signal, one cross-check before closing a homogeneous surface, and
+  either following or recording every eligible same-origin lead before closeout. Parking applies to
+  the surface, not the engagement. `references/decision-and-paths.md` updated to match.
+  Regression cases: 46 HEAD/GET pairs caused by tool artefacts must not expand into multi-angle
+  work; an extracted-but-unfollowed `/download/` lead must count as a miss.
 - **Unknown hook events no longer inject**: `main()` now handles only `session-start`,
   `user-prompt` and `pre-tool`; any other event returns nothing. Registering `Stop` /
   `PostToolUse` later would otherwise inject the full protocol on every tool call.

@@ -2,7 +2,25 @@
 
 All notable changes to Kaleidosec are documented here.
 
-## Unreleased
+## 2.2.0 — 2026-12-08
+
+### Added
+
+- **Negative conclusions (G-03)**: a negative or blocked result is a valid conclusion. Report what
+  was tested and why the hypothesis did not hold; `report-template.md` now explicitly hosts
+  unverified observations and disproved paths instead of padding a report with observation items.
+- **Baseline and negative control (G-01)**: `state-and-findings.md` has two optional sections for
+  the pre-test normal behaviour and a request that should not trigger the effect, with the
+  alternative explanation each rules out. These are documentary fields, not a gate: findings in
+  the previous format still pass unchanged.
+- **Independent re-check (G-02)**: STANDARD and above must confirm a finding via a different
+  identity, entry point or method, citing new evidence. QUICK may state "not independently
+  re-checked" only when no such change is possible. Re-running the same command later is not a
+  re-check.
+- **Stall review (G-05)**: new `references/stall-review.md` — five questions and at most three
+  mechanism-distinct hypotheses, each with evidence, a smallest falsifying action, impact and a
+  continue/stop condition. `SKILL.md` §9 chains it after `anti-patterns.md` under one stalling
+  trigger.
 
 ### Changed
 

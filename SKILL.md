@@ -91,6 +91,9 @@ still producing new information may run longer.
 
 Proportional: a routine action is one line; expand only when risk, ambiguity, or branching is material.
 
+A negative or blocked result is a valid conclusion: report what was tested and why the hypothesis
+did not hold. Never widen a check into "find at least one vulnerability".
+
 ## 5. State: record material changes, not a narrative
 
 **First action in an engagement is `init`**: create `<cwd>/.kaleidosec/` holding `state.json` with
@@ -126,10 +129,13 @@ curl -s -o /dev/null -w '%{http_code}' https://target.example.com/path
 - 自身副作用：本次未写数据
 ````
 
-Exact format and checklists: `references/state-and-findings.md`.
+Exact format and checklists: `references/state-and-findings.md`. A baseline and a negative control
+may be added when a finding needs stronger evidence; they are optional and never gate the write.
 
 Record only material facts, path changes, capability changes, approvals, and persistent changes; never
-a narrative log. A report cites findings by id (`F-00N`); anything without a finding file goes under an
+a narrative log. STANDARD and above require an independent re-check (different identity, entry point
+or method) with new evidence; QUICK may state "not independently re-checked" only when that change is
+impossible. A report cites findings by id (`F-00N`); anything without a finding file goes under an
 explicit unverified section. Resume only on a matching engagement; never delete evidence.
 
 ## 6. Routing
@@ -173,4 +179,5 @@ stay at QUICK and act.
 
 On failure, classify the layer (execution, environment, access, reachability, method, prerequisite,
 hypothesis, route) and read `references/failure-recovery.md` before retry. When attempts keep
-stalling, read `references/anti-patterns.md`; before closing out, read `references/report-template.md`.
+stalling, read `references/anti-patterns.md`; if that yields no new hypothesis, read
+`references/stall-review.md`; before closing out, read `references/report-template.md`.

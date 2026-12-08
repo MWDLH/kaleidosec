@@ -24,14 +24,22 @@ Observations** below.
 
 For each finding include identifier, title, severity and rationale, affected assets, prerequisites, evidence, reproduction at an appropriate level, impact, chain relationships, detection considerations, remediation, and retest method.
 
+### Independent re-check
+
+STANDARD and above: confirm each finding via a different identity, entry point or method, citing new
+evidence. QUICK may state "not independently re-checked" **only when no such change is actually
+possible** (e.g. a single supplied account). Re-running the same command at a different time is not
+an independent re-check.
+
 ## Unverified Observations
 
 Anything suspected but not reproduced lives here, labelled as unverified. It must never be described
-with the language of a confirmed finding.
+with the language of a confirmed finding. A negative or blocked result is a valid conclusion: state
+what was tested and why the hypothesis did not hold; do not widen a check to produce findings.
 
 ## Parked And Rejected Paths
 
-Record high-value paths not completed, why they were parked, reactivation conditions, and important hypotheses disproved during testing.
+Record high-value paths not completed, why they were parked, reactivation conditions, and important hypotheses disproved during testing. Include the exclusion evidence here: a path with no discriminating signal is closed with its reason, not padded with observation items.
 
 ## Change And Cleanup Ledger
 

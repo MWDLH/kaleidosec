@@ -1,6 +1,6 @@
 {
   "name": "kaleidosec",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Evidence-driven penetration-testing operator: deterministic mode injection, tier judgment, attack-path discipline, and bounded safety gates for authorized engagements.",
   "author": {
     "name": "MWDLH",

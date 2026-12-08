@@ -2,6 +2,22 @@
 
 All notable changes to Kaleidosec are documented here.
 
+## 2.3.0 — 2026-12-08
+
+### Changed
+
+- **Stable state IDs**: `SKILL.md` §5 now specifies that F / CF / P numbers are never reused or
+  renumbered, and each has its own source of truth — F from `findings/F-00N.md` files, CF from
+  `confirmed[].id`, P from `paths[].id`; increment from the highest existing number. The existing
+  resume summary already reports current counts, so a resumed session can avoid collisions.
+- **Missing state is a visible gap, not a failure**: `references/state-and-findings.md` explains
+  that work continues from current context when no state file exists, without fabricating a resume;
+  a `.kaleidosec/` directory without a parseable `state.json` is not an engagement marker and the
+  session stays outside operator mode.
+
+No code changes: the gate remains read-only with respect to the workspace, hooks stay at three
+events, and no new generator, file-writing path, or event is introduced.
+
 ## 2.2.0 — 2026-12-08
 
 ### Added

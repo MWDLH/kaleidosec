@@ -74,6 +74,13 @@ finding (findings/F-001.md)  ──names──▶  fact (confirmed[].id)  ──
 - No node is created without naming its parent. A finding with no path is a loose observation; it
   belongs in `notes/` until it attaches to a route.
 
+### If there is no state file
+
+Keep working from current context. Do not block the engagement and do not fabricate a resume.
+`init` is still the first action of a new engagement, but a missing file is a visible gap, not a
+failure: a directory named `.kaleidosec/` without a parseable `state.json` is not an engagement
+marker, so the session stays outside operator mode until it is created.
+
 ## findings/F-00N.md
 
 A finding exists only when it carries **executable reproduction**. Three parts, all required:

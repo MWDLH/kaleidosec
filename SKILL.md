@@ -131,6 +131,8 @@ curl -s -o /dev/null -w '%{http_code}' https://target.example.com/path
 
 Exact format and checklists: `references/state-and-findings.md`. A baseline and a negative control
 may be added when a finding needs stronger evidence; they are optional and never gate the write.
+IDs (F / CF / P) are stable: never reuse or renumber; increment from the highest F in
+`findings/`, CF in `confirmed[].id`, P in `paths[].id`. The resume summary shows current counts.
 
 Record only material facts, path changes, capability changes, approvals, and persistent changes; never
 a narrative log. STANDARD and above require an independent re-check (different identity, entry point

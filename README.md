@@ -117,7 +117,7 @@ git clone https://github.com/MWDLH/kaleidosec.git ~/.claude/skills/kaleidosec
 ## 宿主支持
 
 Claude Code 支持插件与手动 hook 两种自动进入方式；作为普通 skill 时，Claude Code 与 Codex 均可用，
-按描述触发。dsh 适配在后续版本。
+按描述触发。dsh 用户可安装独立适配包 [MWDLH/kaleidosec-dsh](https://github.com/MWDLH/kaleidosec-dsh)：注册一个「渗透决策模式」Agent 预设，选中后协议由 `persona.prefix` 进入上下文。
 
 ## 项目结构
 

@@ -141,7 +141,7 @@ git clone https://github.com/MWDLH/kaleidosec.git ~/.claude/skills/kaleidosec
 ## Host support
 
 Claude Code supports both plugin and manual-hook auto-entry. As a plain skill it works in Claude Code and
-Codex, invoked by description. dsh adaptation is planned for a later release.
+Codex, invoked by description. For dsh, install the separate adapter [MWDLH/kaleidosec-dsh](https://github.com/MWDLH/kaleidosec-dsh): one 「渗透决策模式」 Agent preset; selecting it puts the protocol in context via `persona.prefix`.
 
 ## Repository
 

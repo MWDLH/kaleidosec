@@ -18,48 +18,27 @@ session** — and stays out of the way otherwise. It can also be used as a plain
 
 ---
 
-## How it runs
+## How it works
 
-Every advance follows the same five steps; the target and stage change, the steps do not:
+Kaleidosec does not execute for you; it changes how you advance. Treat every action as a controlled experiment: change one variable at a time, and let the result tell you whether the path holds.
 
-```text
-observe  the result of an action is not what you expected
-judge    either the route is closed, or the method, identity, environment or prerequisite is wrong
-act      change one variable only (method, parameter, identity, entry, timing) and try again
-result   the result follows the variable → that variable is the key; it does not → the route is
-         likely closed
-decide   keep changing variables; when the list is empty, stop and write down what would justify coming
-         back (an account, a permission), then move to the next path
-```
+**The loop.** Five steps per round; the scene changes, the structure does not:
 
-When one round ends, the new result becomes the next round's observation, and the five steps run again.
-Change the scene — port scanning, version checks, telling a WAF block from a real 404 — the objects and
-actions differ; the five steps do not. Each step writes to `state.json`, and an interrupted session
-resumes from that file rather than restarting.
+| Step | Do | Decide |
+|---|---|---|
+| Observe | The result is not what you expected | — |
+| Judge | Is the path closed, or is the method / identity / environment / prerequisite wrong | — |
+| Act | Change one variable only, keep everything else fixed | Method, parameter, identity, entry, timing |
+| Result | Did the result follow the variable | Yes → that variable is the key; no → the path is likely closed |
+| Decide | More variables? Keep going. None left? Stop | Record the reactivation condition, move to the next path |
 
-## Three core mechanisms
+Each round's output becomes the next round's observation. Every step writes to `state.json`; an interrupted session resumes from that file.
 
-Three mechanisms, each answering one question: what to believe; where, how deep, when to stop; what may
-be delivered.
+**Three rules** apply throughout every step — they are not extra steps:
 
-**Evidence discipline — what to believe**
-A fingerprint, version string, scanner alert or error message is something you saw, not a finding. Only a
-reproduced result counts. Every action binds to confirmed facts, never to "the tool happens to be available".
-
-**Trade-off and stopping — where, how deep, when to stop**
-Start with the cheapest baseline: exposed surface, default credentials, unauthenticated endpoints, verbose
-errors. Escalate only on four signals: a new identity, a new trust boundary, self-contradicting evidence, or
-a goal that needs a cross-domain chain. Before stopping, list the variables still unchanged — method,
-parameter, identity, entry point, protocol, timing; stop when that list is empty, and a parked path keeps
-its reactivation condition.
-
-**Finding contract — what may be delivered**
-Each finding carries executable reproduction: a real command, its expected output, the precondition, plus
-the three false-positive checks (environment, tool artifact, own side effects). Anything without them goes
-to "unverified" and never enters the report.
-
-Layering: hard boundaries, whether to inject, and the mandatory baseline are fixed by rules; route, depth
-and stopping are left to the model.
+- **Evidence discipline — what to believe.** Fingerprints, version strings, scanner alerts and errors are things you saw, not conclusions; only a reproduced result counts, and every action binds to confirmed facts.
+- **Trade-off and stopping — where, how deep, when to stop.** Start with the cheapest baseline (exposed surface, default credentials, unauthenticated endpoints, verbose errors); escalate only on four signals — a new identity, a new trust boundary, self-contradicting evidence, or a goal that needs a cross-domain chain. Before stopping, list the variables still changeable; stop when none remain, and a parked path keeps its reactivation condition.
+- **Finding contract — what may be delivered.** Each finding carries executable reproduction (a real command, expected output, precondition) and three false-positive checks (environment, tool artifact, own side effects); anything without them goes to "unverified", never to the report.
 
 | Common problem | Mechanism |
 |---|---|

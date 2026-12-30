@@ -48,7 +48,7 @@ Require explicit approval for the bounded action or phase before:
 - batch exploitation, broad password testing, high-volume scanning, or expansion across many hosts, accounts, tenants, or a new scope boundary;
 - exporting or transferring a material volume of real sensitive data.
 
-One approval may cover a clearly bounded set of equivalent L3 actions. Record approval scope, approver, time, limits, and expiry. Reconfirm only when those terms change materially.
+One approval may cover a clearly bounded set of equivalent L3 actions. Record approval scope, approver, time, limits, and expiry. Reconfirm only when those terms change materially. Credential batch limits and per-window batching follow `references/runtime-communication.md`; section 0's five per-event approval classes stay one by one and are never batched.
 
 ## Professional Floor
 

@@ -62,6 +62,7 @@ Rules:
   facts do not belong here.
 - `paths[]` is the route list: `active`, `deep_dive`, `parked`, or `closed`. A path that closes keeps
   its `reason`; a parked path keeps its reactivation condition.
+- Each `paths[]` entry uses `title`; do not substitute `name`.
 
 ## Traceability
 
@@ -131,6 +132,24 @@ Rules:
 - The command must be re-runnable as written: no placeholders left unfilled, no "see above".
 - `期望输出` must be a checkable property (status code, header, substring, timing), not "it worked".
 - Severity in any report must match the verification level.
+- First line is `# F-00N <title>` matching the file name (e.g. `# F-001 未授权读取项目配置`). The
+  header carries `verification`, `asset`, `path`, `facts` and `recorded`; `recorded` is an ISO 8601
+  time (e.g. `2026-01-01T10:00:00+08:00`). `asset` is the full accessible URL when one applies
+  (scheme + host + port + path/query, e.g. `https://target.example.com/api/config`); otherwise the
+  raw asset value.
+- `confirmed[].evidence` pointing at a finding writes the exact token `findings/F-00N.md`; put
+  timestamps or notes in `fact`, not appended to the evidence path.
+- For HTTP/network findings, include the exact raw HTTP request in a `### 请求报文` subsection inside
+  `## 复现` as a ```` ```http ```` fenced block (request line, `Host`, relevant headers,
+  `Cookie`/`Authorization`, blank line, body; no placeholders) plus the equivalent curl command.
+  `### 请求报文` does not replace `### 命令`; the equivalent curl command block is still required.
+- Multi-step reproduction alternates short explanatory text with one fenced code block per step, and
+  ends with one consolidated `### 期望输出`.
+- Credentials: state the source (which account, login or session) and validity; credentials belong
+  only in the local finding file — never in `report.md`, summaries or chat output.
+- Floor leads: for each extracted same-origin lead (default-password policy in downloaded JS,
+  seed/role usernames, role entry points), record its verification result in `confirmed[]`/`rejected[]`
+  or as unverified with the reason; do not close the mainline while a lead is unrecorded.
 
 ## notes/N-00N.md
 
@@ -148,9 +167,13 @@ N-001 登录响应时间异常
 | 时机 | 写什么 |
 |---|---|
 | 开工 | `state.json`（objective / path） |
-| 得到一个可复现的结论 | `findings/` + `confirmed` |
+| 得到一个可复现的结论 | `findings/` + `confirmed`，验证通过立即写 |
 | 放弃一条路径 | `rejected` + 原因 + 重激活条件 |
 | 卡在外部条件 | `pending` + 等谁 |
 | 会话结束前 | 校对 `state.json` 与目录内容一致 |
+
+Write each finding as soon as it is verified. Rewrite `state.json` immediately whenever a path state
+or confirmed fact changes — before starting the next batch of probes; never batch records until the
+end of the run.
 
 不要写叙事日志。过程信息留在对话里，只把会改变下一步判断的内容落盘。

@@ -30,6 +30,9 @@ lockout or exhaustion risk — is L1/L2: proceed under the authorization profile
 **No human available:** park the branch with a reactivation condition, continue other branches, and
 report it as "pending confirmation". Never silently reclassify it as lower risk.
 
+Blocked on something the user can supply or approve? Ask first with concrete options, then update every
+covered path in state. See `references/runtime-communication.md`.
+
 **Only add locks, never relax.** `references/action-safety-gates.md` — including its Professional
 Floor — overrides this file wherever it is stricter; record any conflict in the report.
 
@@ -71,6 +74,9 @@ Stop when two actions bring no new information **and no high-value variable rema
 when the same variable failed twice. An extracted but unfollowed lead counts as information not
 closed. Park that surface with a reactivation condition and restate the budget; other surfaces
 continue. Never keep spending on a dead route.
+
+Verification level is depth, not a stop signal. On rate-limit or lockout windows: park, continue
+elsewhere, never wait in place.
 
 **No upfront prediction needed.** Start cheap; when evidence moves, change depth and say what changed.
 Never announce the tier; let output depth show it. Record it in the state file so a resume
@@ -140,6 +146,9 @@ or method) with new evidence; QUICK may state "not independently re-checked" onl
 impossible. A report cites findings by id (`F-00N`); anything without a finding file goes under an
 explicit unverified section. Resume only on a matching engagement; never delete evidence.
 
+Write findings as soon as verified; rewrite state immediately on changes; record every Floor lead
+result in state.
+
 ## 6. Routing
 
 Read one card when its signal appears, even at QUICK; never traverse cards as a checklist. The
@@ -147,11 +156,14 @@ Read one card when its signal appears, even at QUICK; never traverse cards as a 
 cannot be read (permission, packaging, missing path), continue with your own knowledge, note it as
 unread, and do not stop the engagement for it.
 
+Check available host tools (MCP/browser) before calling one unavailable; note the limitation if absent.
+
 - custom signing, encryption, obfuscated protocol → `references/reverse-protocol/`
 - multi-role, tenant, quota, approval flow, billing → `references/business-logic/`
 - login, session, token, permission model → `references/identity-network/`
 - upload, deserialization, template, SSRF → `references/web/`
 - internal network, AD, lateral movement → `references/internal/`
+- user input blocked, waiting window, credential batch, stop or wrap-up, subagent decisions → `references/runtime-communication.md`
 
 Other domains: web · miniprogram · mobile · cloud · ai-security · infrastructure · supply-chain ·
 code-audit · poc-tooling · evasion. Each is `references/<name>/router.md`; return to the parent path.
@@ -165,6 +177,8 @@ and never delegate judgment about the same path.
 A delegated task returns evidence, not a conclusion. Merge it as a fact with its source; a delegated
 finding enters findings/ only after this session re-checks its reproduction.
 
+Unresolved user decisions return to the parent session, which asks once per batch.
+
 Subagents cost tokens and time; they are not a default. One coherent agent beats five that each see a
 fraction. Capability probing and deep-mode rules stay in `modes/deep.md`.
 
@@ -173,6 +187,9 @@ fraction. Capability probing and deep-mode rules stay in `modes/deep.md`.
 Respond in the user's language (default concise professional Chinese). Lead with judgment and next
 action; add reasoning, alternatives, and failure branches only as deep as needed. Never pad with
 untested surfaces.
+
+Default silence; ask only on the triggers in `references/runtime-communication.md`. Never claim
+completed or no findings for an unverified mainline.
 
 ## 9. Entering depth
 

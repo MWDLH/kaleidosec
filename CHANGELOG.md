@@ -2,6 +2,30 @@
 
 All notable changes to Kaleidosec are documented here.
 
+## 2.4.0 — 2026-12-30
+
+### Added
+
+- **Runtime communication and stop rules**: new `references/runtime-communication.md` — when to ask
+  the user (default silence, observable triggers, one question covers same-kind pending decisions, no
+  repeated question after an answer), ask before parking and record the answer on every covered path,
+  conflict order (user choice > protocol > guidance > self-written plans), no self-imposed stop
+  limits, waiting-window handling (park and continue; never wait in place), credential batch
+  new-information rule, verification level is depth not a stop signal, honest wrap-up wording, and
+  subagent unresolved-decision routing to the parent session with one batched question per wave.
+  `SKILL.md` gains one-line pointers only.
+- **Finding evidence rules**: `references/state-and-findings.md` now states the finding header fields
+  (`verification`, `asset`, `path`, `facts`, `recorded`), full accessible URL assets, exact
+  `findings/F-00N.md` evidence tokens, `title` on paths, raw HTTP request plus equivalent curl for
+  HTTP findings (the request block never replaces the command block), multi-step reproduction,
+  credential placement, immediate writes, and recording Floor lead results in state.
+- **Safety gate cross-reference**: `references/action-safety-gates.md` L3 points to the credential
+  batch and batching rules; section 0's five per-event approval classes stay one by one.
+
+### Changed
+
+- Plugin manifests bumped to 2.4.0.
+
 ## 2.3.0 — 2026-12-08
 
 ### Changed
